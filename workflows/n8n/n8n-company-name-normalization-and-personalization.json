@@ -1,0 +1,333 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        16
+      ],
+      "id": "bb79ac42-616d-4090-b8aa-18eeea019300",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SPREADSHEET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_SHEET_TAB_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SHEET_TAB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID/edit#gid=REPLACE_WITH_YOUR_SHEET_TAB_ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -640,
+        16
+      ],
+      "id": "3cbb3217-acc1-47ed-a16a-b8c8cf1d9cb5",
+      "name": "Get row(s) in sheet",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SPREADSHEET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_SHEET_TAB_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SHEET_TAB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID/edit#gid=REPLACE_WITH_YOUR_SHEET_TAB_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Personalization": "={{ $json.text }}",
+            "First_name": "={{ $('Get row(s) in sheet').item.json.first_name }}",
+            "Email": "={{ $('Get row(s) in sheet').item.json.email }}",
+            "Company_name": "={{ $('Get row(s) in sheet').item.json.company_name }}",
+            "Company name": "={{ $('Clean Company Name').item.json.text }}"
+          },
+          "matchingColumns": [
+            "First_name"
+          ],
+          "schema": [
+            {
+              "id": "First_name",
+              "displayName": "First_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company_name",
+              "displayName": "Company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company name",
+              "displayName": "Company name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Personalization",
+              "displayName": "Personalization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        0
+      ],
+      "id": "baee2111-cbc8-41ad-b450-89acd166d665",
+      "name": "Append or update row in sheet",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ab06fce6-fd2b-491d-8a44-8f4a5504ec98",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Normalize the company name {{ $('Get row(s) in sheet').item.json.company_name }} by focusing on its most distinctive and memorable element, as it may be reflected in the company's description {{ $('Get row(s) in sheet').item.json.company_description }}\n\nOutput a concise, casual abbreviation employees might use, respecting original capitalization and spacing. Provide only the final normalized result.\n\nDon't make it short form like 'ABC' or whatsoever.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        208,
+        16
+      ],
+      "id": "d744a895-e973-4eaf-95dc-3632638bef90",
+      "name": "Clean Company Name"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on this company description, fill in this template:\nNoticed {{ $json.text }} serves [ICP]—I'm connected with a few at [company type/size] who [specific problem that this company's product solves].\nInstructions:\n[ICP] = the exact job title/role this company targets (be specific: \"VPs of Customer Success\" not \"customer teams\")\n[company type/size] = where those people work (e.g., \"Series B SaaS companies,\" \"mid-market e-commerce brands,\" \"enterprise healthcare orgs\")\n[specific problem that this company's product solves] = the core pain point their solution addresses, written from the buyer's perspective in plain language (what keeps them up at night that this product fixes)\nCompany description: {{ $('Get row(s) in sheet').item.json.company_description }}\n\nYour task is to fill in the variables with the perfect output with nothing else\n\nRemove jargon, make the output sound natural and flows natural.\n\nAlso there should be no ** and [] and () and / in the output.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        560,
+        16
+      ],
+      "id": "1400c893-aaf2-480f-b0f5-ca1e474f18b3",
+      "name": "Personalization"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        0
+      ],
+      "id": "18faf38c-527e-4076-9c29-5ce1cfb647f7",
+      "name": "Wait",
+      "webhookId": "REPLACE_WITH_YOUR_OWN_CONFIGURATION"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        144,
+        224
+      ],
+      "id": "3211776f-5c2f-4648-89ef-4fc7b4fc9d2a",
+      "name": "Groq Chat Model",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        496,
+        224
+      ],
+      "id": "1a047581-c4c6-48a7-bbfa-f050d939ce13",
+      "name": "Groq Chat Model1",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Clean Company Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Company Name": {
+      "main": [
+        [
+          {
+            "node": "Personalization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalization": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clean Company Name",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Personalization",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "REDACTED_FOR_PUBLIC_PORTFOLIO",
+  "id": "REDACTED_FOR_PUBLIC_PORTFOLIO"
+}
