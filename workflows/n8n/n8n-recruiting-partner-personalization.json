@@ -1,0 +1,280 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        16
+      ],
+      "id": "5239e43a-1154-43e8-a23a-024c24aa5784",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SPREADSHEET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_SHEET_TAB_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SHEET_TAB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID/edit#gid=REPLACE_WITH_YOUR_SHEET_TAB_ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -640,
+        16
+      ],
+      "id": "e8d9341d-77d1-46a8-b62f-b604450d0b9c",
+      "name": "Get row(s) in sheet",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SPREADSHEET",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_SHEET_TAB_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_TEST_SHEET_TAB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REPLACE_WITH_YOUR_GOOGLE_SHEET_ID/edit#gid=REPLACE_WITH_YOUR_SHEET_TAB_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Personalization": "={{ $json.text }}",
+            "Company_name": "={{ $('Clean Company Name').item.json.text }}",
+            "Company Name": "={{ $('Get row(s) in sheet').item.json.company_name }}",
+            "Email": "={{ $('Get row(s) in sheet').item.json.email }}",
+            "First_name": "={{ $('Get row(s) in sheet').item.json.first_name }}"
+          },
+          "matchingColumns": [
+            "Company Name"
+          ],
+          "schema": [
+            {
+              "id": "First_name",
+              "displayName": "First_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company_name",
+              "displayName": "Company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personalization",
+              "displayName": "Personalization",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        0
+      ],
+      "id": "3c59e695-bcd4-4a7a-8ed0-901ea54211d0",
+      "name": "Append or update row in sheet",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "68994b82-32e2-48e3-9c28-4127becbddf3",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Based on this company description, fill in this template:\nNoticed {{ $('Get row(s) in sheet').item.json['Company name'] }} really needs [ICP]—I'm connected with some specialized recruiting partners who [specific problem that this company's ICP solves].\nInstructions:\n[ICP] = the exact job title/role this company targets (be specific: \"VPs of Customer Success\" not \"customer teams\")\nYou can use this to refer: {{ $('Get row(s) in sheet').item.json['ICP Target Titles'] }}\n\n\n[company type/size] = where those people work (e.g., \"Series B SaaS companies,\" \"mid-market e-commerce brands,\" \"enterprise healthcare orgs\")\n[specific problem that this company's ICP solves] = the core pain point their solution addresses, written from the ICP's perspective in plain language\n\nRefer this: {{ $('Get row(s) in sheet').item.json['ICP Target Industries'] }}\n{{ $json['Company description'] }}\n\nAnd also refer this:{{ $json['Company description'] }}\n\nYour task is to fill in the variables with the perfect output with nothing else\n\nRemove jargon, make the output sound natural and flows natural.\n\nAlso there should be no ** and [] and () and / in the output.\n\nAlso make sure that the logic is correct.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        256,
+        0
+      ],
+      "id": "597cc221-26d1-4345-ac7a-85ee5c788670",
+      "name": "Personalization"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        0
+      ],
+      "id": "f031f3e4-1f6b-4e10-ac6c-a025a58a5077",
+      "name": "Wait",
+      "webhookId": "REPLACE_WITH_YOUR_OWN_CONFIGURATION"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        496,
+        224
+      ],
+      "id": "149021a6-7581-445b-b42d-303f47338538",
+      "name": "Groq Chat Model1",
+      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Personalization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalization": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Personalization",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "REDACTED_FOR_PUBLIC_PORTFOLIO",
+  "nodeGroups": [],
+  "id": "REDACTED_FOR_PUBLIC_PORTFOLIO"
+}
