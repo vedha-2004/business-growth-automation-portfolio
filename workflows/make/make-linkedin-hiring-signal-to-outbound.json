@@ -1,0 +1,2511 @@
+{
+  "name": "LinkedIn Jobs Hiring for BDRS, Enrich & Personalize → Instantly",
+  "flow": [
+    {
+      "id": 1,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+      },
+      "mapper": {
+        "datasetId": "REPLACE_WITH_YOUR_OWN_CONFIGURATION",
+        "type": "clean",
+        "format": "json"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 150
+        },
+        "restore": {
+          "parameters": {
+            "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+          },
+          "expect": {
+            "type": {
+              "mode": "chose",
+              "label": "Clean"
+            },
+            "format": {
+              "mode": "chose",
+              "label": "JSON"
+            },
+            "limit": {
+              "empty": true
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:apify2,apify",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "datasetId",
+            "type": "text",
+            "label": "Dataset ID",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "select",
+            "label": "Data transformation",
+            "required": true,
+            "validate": {
+              "enum": [
+                "clean",
+                "simplified",
+                "none"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "type": "select",
+            "label": "Format",
+            "required": true,
+            "validate": {
+              "enum": [
+                "json",
+                "csv",
+                "html",
+                "xml",
+                "rss",
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "type": "uinteger",
+            "label": "Limit",
+            "validate": {
+              "max": 100000,
+              "min": 1
+            }
+          },
+          {
+            "name": "offset",
+            "type": "uinteger",
+            "label": "Offset",
+            "validate": {
+              "min": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 150
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 9,
+              "module": "hunter:findEmail",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "filter": {
+                "name": "Poster Name Exists?",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.posterFullName}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "searchCriteria": "company",
+                "full_name": "{{1.posterFullName}}",
+                "max_duration": "5",
+                "company": "{{1.companyName}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 0
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "searchCriteria": {
+                      "label": "By Company"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:hunter",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "searchCriteria",
+                    "type": "select",
+                    "label": "Search by",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "domain",
+                        "company"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "full_name",
+                    "type": "text",
+                    "label": "Full Name"
+                  },
+                  {
+                    "name": "max_duration",
+                    "type": "uinteger",
+                    "label": "Max Duration",
+                    "validate": {
+                      "max": 20,
+                      "min": 3
+                    }
+                  },
+                  {
+                    "name": "company",
+                    "type": "text",
+                    "label": "Company",
+                    "required": true
+                  },
+                  {
+                    "name": "searchCriteria",
+                    "type": "select",
+                    "label": "Search by",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "domain",
+                        "company"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "full_name",
+                    "type": "text",
+                    "label": "Full Name"
+                  },
+                  {
+                    "name": "max_duration",
+                    "type": "uinteger",
+                    "label": "Max Duration",
+                    "validate": {
+                      "max": 20,
+                      "min": 3
+                    }
+                  },
+                  {
+                    "name": "company",
+                    "type": "text",
+                    "label": "Company",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 10,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "filter": {
+                "name": "Email Found?",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{9.email}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "model": "claude-3-7-sonnet-20250219",
+                "max_tokens": "3060",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Given the following input, generate a brief statement  similar to this:\nSaw the open [job title] role, [seems like you're working on [main initiative or focus] to [desired outcome or impact].\nPerfect output example:Saw the open BDR role, seems like you’re growing global partnerships to help more patients get treated\nMax: 8-10 wordsJob title:{{1.jobTitle}}(Make sure it's an abbvreviation like CMO, SDR, BDR)\nJob description: {{1.jobDescription}}Sector: {{1.sector}}\n"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {},
+                "temperature": "1"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 0,
+                  "name": "Thoughtful Job Observation"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "model": {
+                      "mode": "chose",
+                      "label": "Claude 3.7 Sonnet"
+                    },
+                    "messages": {
+                      "mode": "chose",
+                      "items": [
+                        {
+                          "role": {
+                            "mode": "chose",
+                            "label": "User"
+                          },
+                          "content": {
+                            "mode": "chose",
+                            "items": [
+                              {
+                                "type": {
+                                  "mode": "chose",
+                                  "label": "Text"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "stop_sequences": {
+                      "mode": "chose"
+                    },
+                    "additionalParameters": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:anthropic-claude",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "model",
+                    "type": "select",
+                    "label": "Model",
+                    "required": true
+                  },
+                  {
+                    "name": "max_tokens",
+                    "type": "uinteger",
+                    "label": "Max Tokens",
+                    "required": true
+                  },
+                  {
+                    "name": "messages",
+                    "type": "array",
+                    "label": "Messages",
+                    "required": true,
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "role",
+                          "type": "select",
+                          "label": "Role",
+                          "options": [
+                            {
+                              "label": "User",
+                              "value": "user",
+                              "nested": [
+                                {
+                                  "name": "content",
+                                  "spec": {
+                                    "spec": [
+                                      {
+                                        "help": "For models that support image content blocks (vision), see the [Anthropic model comparison table](https://docs.anthropic.com/en/docs/about-claude/models#model-comparison-table).",
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "options": [
+                                          {
+                                            "label": "Text",
+                                            "value": "text",
+                                            "nested": [
+                                              {
+                                                "help": "Content of the message on behalf of the selected **Role** .",
+                                                "name": "text",
+                                                "type": "text",
+                                                "label": "Text",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Image",
+                                            "value": "image",
+                                            "nested": [
+                                              {
+                                                "name": "source",
+                                                "spec": [
+                                                  {
+                                                    "help": "File name, including the extension, for example, `image.jpg`.",
+                                                    "name": "filename",
+                                                    "type": "filename",
+                                                    "label": "Filename",
+                                                    "required": true,
+                                                    "semantic": "file:name",
+                                                    "extension": [
+                                                      "jpeg",
+                                                      "jpg",
+                                                      "png",
+                                                      "gif",
+                                                      "webp"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "help": "Binary data of the image. For example, you can retrieve the binary data of your image using the **HTTP: Get a file** module.",
+                                                    "name": "data",
+                                                    "type": "buffer",
+                                                    "label": "Data",
+                                                    "required": true,
+                                                    "semantic": "file:data"
+                                                  }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Source",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "PDF document",
+                                            "value": "document",
+                                            "nested": [
+                                              "rpc://anthropic-claude/1/notePdfDocument",
+                                              {
+                                                "name": "pdfFileName",
+                                                "type": "filename",
+                                                "label": "Filename",
+                                                "required": true,
+                                                "semantic": "file:name",
+                                                "extension": [
+                                                  "pdf"
+                                                ]
+                                              },
+                                              {
+                                                "name": "pdfFileData",
+                                                "type": "buffer",
+                                                "label": "Data",
+                                                "required": true,
+                                                "semantic": "file:data"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Tool result",
+                                            "value": "tool_result",
+                                            "nested": [
+                                              {
+                                                "name": "tool_use_id",
+                                                "type": "text",
+                                                "label": "Tool Use ID",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "content",
+                                                "type": "text",
+                                                "label": "Content",
+                                                "required": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "required": true
+                                      }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Content"
+                                  },
+                                  "type": "array",
+                                  "label": "Content",
+                                  "labels": {
+                                    "add": "Add content"
+                                  },
+                                  "required": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Assistant",
+                              "value": "assistant",
+                              "nested": [
+                                {
+                                  "help": "If the request ends with an assistant turn, then the response content will continue directly from that last turn.",
+                                  "name": "content",
+                                  "type": "text",
+                                  "label": "Content",
+                                  "required": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Tool Assistant",
+                              "value": "tool_assistant",
+                              "nested": [
+                                {
+                                  "name": "content",
+                                  "spec": {
+                                    "spec": [
+                                      {
+                                        "help": "You can send image content blocks starting with Claude 3 models.",
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "options": [
+                                          {
+                                            "label": "Text",
+                                            "value": "text",
+                                            "nested": [
+                                              {
+                                                "help": "Content of the message on behalf of the selected **Role** .",
+                                                "name": "text",
+                                                "type": "text",
+                                                "label": "Text",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Tool Use",
+                                            "value": "tool_use",
+                                            "nested": [
+                                              {
+                                                "name": "id",
+                                                "type": "text",
+                                                "label": "Tool Use ID",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "name",
+                                                "type": "text",
+                                                "label": "Tool Name",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "input",
+                                                "type": "any",
+                                                "label": "Input",
+                                                "required": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "required": true
+                                      }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Content"
+                                  },
+                                  "type": "array",
+                                  "label": "Content",
+                                  "labels": {
+                                    "add": "Add content"
+                                  },
+                                  "required": true
+                                }
+                              ]
+                            }
+                          ],
+                          "required": true
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Message",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "system",
+                    "type": "text",
+                    "label": "System Prompt"
+                  },
+                  {
+                    "name": "metadata",
+                    "type": "collection",
+                    "label": "Metadata",
+                    "spec": [
+                      {
+                        "name": "user_id",
+                        "type": "text",
+                        "label": "User ID"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "stop_sequences",
+                    "type": "array",
+                    "label": "Stop Sequences",
+                    "spec": {
+                      "type": "text",
+                      "label": "Stop Sequence",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "temperature",
+                    "type": "number",
+                    "label": "Temperature",
+                    "validate": {
+                      "max": 1,
+                      "min": 0
+                    }
+                  },
+                  {
+                    "name": "top_p",
+                    "type": "number",
+                    "label": "Top P",
+                    "validate": {
+                      "max": 1
+                    }
+                  },
+                  {
+                    "name": "top_k",
+                    "type": "uinteger",
+                    "label": "Top K"
+                  },
+                  {
+                    "name": "additionalParameters",
+                    "type": "array",
+                    "label": "Other Input Parameters",
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "key",
+                          "type": "text",
+                          "label": "Parameter Name",
+                          "required": true
+                        },
+                        {
+                          "name": "type",
+                          "type": "select",
+                          "label": "Input Type",
+                          "options": [
+                            {
+                              "label": "Text",
+                              "value": "text",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "text",
+                                  "label": "Parameter Value"
+                                }
+                              ],
+                              "default": true
+                            },
+                            {
+                              "label": "Number",
+                              "value": "number",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "number",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Boolean",
+                              "value": "boolean",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "boolean",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Date",
+                              "value": "date",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "date",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Tools",
+                              "value": "tools",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "spec": {
+                                    "type": "text",
+                                    "label": "Parameter Value"
+                                  },
+                                  "type": "array",
+                                  "label": "Parameter Values",
+                                  "labels": {
+                                    "add": "Add parameter value"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Any",
+                              "value": "any",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "any",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Input Parameter",
+                      "name": "value"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": 12,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "name": "Dream Outreach",
+                "scope": "roundtrip",
+                "value": "Hey {{9.first_name}}—\n\n{{10.textResponse}}\n\nThese roles are crucial, but they can become bottlenecks when relying on manual outreach. You could be missing a big opportunity to scale faster by not automating this process.\n\nReaching out because I run a sales systems agency. We help teams research relevant prospects and prepare personalized outreach. Replace this example with a factual, approved value proposition before use.\n\nWe can help you do the same without adding headcount.\n\nWould that be helpful to {{9.company}}?"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 0
+                },
+                "restore": {
+                  "expect": {
+                    "scope": {
+                      "label": "One cycle"
+                    }
+                  }
+                },
+                "expect": [
+                  {
+                    "name": "name",
+                    "type": "text",
+                    "label": "Variable name",
+                    "required": true
+                  },
+                  {
+                    "name": "scope",
+                    "type": "select",
+                    "label": "Variable lifetime",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "roundtrip",
+                        "execution"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "value",
+                    "type": "any",
+                    "label": "Variable value"
+                  }
+                ],
+                "interface": [
+                  {
+                    "name": "Dream Outreach",
+                    "label": "Dream Outreach",
+                    "type": "any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 14,
+              "module": "instantly:addLeadToCampaign",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "mapper": {
+                "campaign_id": "REPLACE_WITH_YOUR_OWN_CONFIGURATION",
+                "email": "{{9.email}}",
+                "first_name": "{{9.first_name}}",
+                "last_name": "{{9.last_name}}",
+                "company_name": "{{9.company}}",
+                "personalization": "{{12.`Dream Outreach`}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 0
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "campaign_id": "REPLACE_WITH_YOUR_OWN_CONFIGURATION",
+                    "custom_variables": {
+                      "mode": "chose"
+                    },
+                    "skip_if_in_workspace": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:instantly",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "campaign_id",
+                    "type": "select",
+                    "label": "Campaign ID",
+                    "required": true
+                  },
+                  {
+                    "name": "email",
+                    "type": "email",
+                    "label": "Lead Email",
+                    "required": true
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "company_name",
+                    "type": "text",
+                    "label": "Company Name"
+                  },
+                  {
+                    "name": "personalization",
+                    "type": "text",
+                    "label": "Personalization"
+                  },
+                  {
+                    "name": "phone",
+                    "type": "text",
+                    "label": "Phone"
+                  },
+                  {
+                    "name": "website",
+                    "type": "url",
+                    "label": "Website"
+                  },
+                  {
+                    "name": "custom_variables",
+                    "type": "array",
+                    "label": "Custom Variables",
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "key",
+                          "type": "text",
+                          "label": "Custom Variable Key"
+                        },
+                        {
+                          "name": "value",
+                          "type": "text",
+                          "label": "Custom Variable Value"
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Custom Variable",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "skip_if_in_workspace",
+                    "type": "boolean",
+                    "label": "Skip if in Workspace"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 3,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "filter": {
+                "name": "Poster Name Does Not Exist",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{1.posterFullName}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "https://google-search74.p.rapidapi.com/?query=site%3Alinkedin.com%2Fin%2F%20(%22hiring%20manager%22%20OR%20%22talent%20acquisition%20manager%22%20OR%20recruiter%20OR%20%22HR%20manager%22%20OR%20%22Talent%20Acquisition%20Specialist%22)%20(%22{{1.companyName}}%22%20OR%20%22{{1.companyUrl}}%22)&limit=1&related_keywords=true",
+                "serializeUrl": false,
+                "method": "get",
+                "headers": [
+                  {
+                    "name": "x-rapidapi-host",
+                    "value": "google-search116.p.rapidapi.com"
+                  },
+                  {
+                    "name": "x-rapidapi-key",
+                    "value": "8566aa0d8amsh017b20f2bf5c65cp146196jsnfeb92ed23cd8"
+                  }
+                ],
+                "qs": [],
+                "bodyType": "",
+                "parseResponse": true,
+                "authUser": "",
+                "authPass": "",
+                "timeout": "",
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "followAllRedirects": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 300,
+                  "name": "RAPID API Hiring Manager"
+                },
+                "restore": {
+                  "expect": {
+                    "method": {
+                      "mode": "chose",
+                      "label": "GET"
+                    },
+                    "headers": {
+                      "mode": "chose",
+                      "items": [
+                        null,
+                        null
+                      ]
+                    },
+                    "qs": {
+                      "mode": "chose"
+                    },
+                    "bodyType": {
+                      "label": "Empty"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "handleErrors",
+                    "type": "boolean",
+                    "label": "Evaluate all states as errors (except for 2xx and 3xx )",
+                    "required": true
+                  },
+                  {
+                    "name": "useNewZLibDeCompress",
+                    "type": "hidden"
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "url",
+                    "type": "url",
+                    "label": "URL",
+                    "required": true
+                  },
+                  {
+                    "name": "serializeUrl",
+                    "type": "boolean",
+                    "label": "Serialize URL",
+                    "required": true
+                  },
+                  {
+                    "name": "method",
+                    "type": "select",
+                    "label": "Method",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "get",
+                        "head",
+                        "post",
+                        "put",
+                        "patch",
+                        "delete",
+                        "options"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "headers",
+                    "type": "array",
+                    "label": "Headers",
+                    "spec": [
+                      {
+                        "name": "name",
+                        "label": "Name",
+                        "type": "text",
+                        "required": true
+                      },
+                      {
+                        "name": "value",
+                        "label": "Value",
+                        "type": "text"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "qs",
+                    "type": "array",
+                    "label": "Query String",
+                    "spec": [
+                      {
+                        "name": "name",
+                        "label": "Name",
+                        "type": "text",
+                        "required": true
+                      },
+                      {
+                        "name": "value",
+                        "label": "Value",
+                        "type": "text"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "bodyType",
+                    "type": "select",
+                    "label": "Body type",
+                    "validate": {
+                      "enum": [
+                        "raw",
+                        "x_www_form_urlencoded",
+                        "multipart_form_data"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "parseResponse",
+                    "type": "boolean",
+                    "label": "Parse response",
+                    "required": true
+                  },
+                  {
+                    "name": "authUser",
+                    "type": "text",
+                    "label": "User name"
+                  },
+                  {
+                    "name": "authPass",
+                    "type": "password",
+                    "label": "Password"
+                  },
+                  {
+                    "name": "timeout",
+                    "type": "uinteger",
+                    "label": "Timeout",
+                    "validate": {
+                      "max": 300,
+                      "min": 1
+                    }
+                  },
+                  {
+                    "name": "shareCookies",
+                    "type": "boolean",
+                    "label": "Share cookies with other HTTP modules",
+                    "required": true
+                  },
+                  {
+                    "name": "ca",
+                    "type": "cert",
+                    "label": "Self-signed certificate"
+                  },
+                  {
+                    "name": "rejectUnauthorized",
+                    "type": "boolean",
+                    "label": "Reject connections that are using unverified (self-signed) certificates",
+                    "required": true
+                  },
+                  {
+                    "name": "followRedirect",
+                    "type": "boolean",
+                    "label": "Follow redirect",
+                    "required": true
+                  },
+                  {
+                    "name": "useQuerystring",
+                    "type": "boolean",
+                    "label": "Disable serialization of multiple same query string keys as arrays",
+                    "required": true
+                  },
+                  {
+                    "name": "gzip",
+                    "type": "boolean",
+                    "label": "Request compressed content",
+                    "required": true
+                  },
+                  {
+                    "name": "useMtls",
+                    "type": "boolean",
+                    "label": "Use Mutual TLS",
+                    "required": true
+                  },
+                  {
+                    "name": "followAllRedirects",
+                    "type": "boolean",
+                    "label": "Follow all redirect",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 4,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "mapper": {
+                "model": "claude-3-7-sonnet-20250219",
+                "max_tokens": "850",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Retrieve the full name from{{3.data.results[].title}} as it might be reflected in the person's LinkedIn Url {{3.data.results[].url}}, output the result only in the correct JSON as {\"result\"} with the correct Full Name, with no additional text."
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {},
+                "temperature": "1"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 300,
+                  "name": "Structure Full Name"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "model": {
+                      "mode": "chose",
+                      "label": "Claude 3.7 Sonnet"
+                    },
+                    "messages": {
+                      "mode": "chose",
+                      "items": [
+                        {
+                          "role": {
+                            "mode": "chose",
+                            "label": "User"
+                          },
+                          "content": {
+                            "mode": "chose",
+                            "items": [
+                              {
+                                "type": {
+                                  "mode": "chose",
+                                  "label": "Text"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "stop_sequences": {
+                      "mode": "chose"
+                    },
+                    "additionalParameters": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:anthropic-claude",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "model",
+                    "type": "select",
+                    "label": "Model",
+                    "required": true
+                  },
+                  {
+                    "name": "max_tokens",
+                    "type": "uinteger",
+                    "label": "Max Tokens",
+                    "required": true
+                  },
+                  {
+                    "name": "messages",
+                    "type": "array",
+                    "label": "Messages",
+                    "required": true,
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "role",
+                          "type": "select",
+                          "label": "Role",
+                          "options": [
+                            {
+                              "label": "User",
+                              "value": "user",
+                              "nested": [
+                                {
+                                  "name": "content",
+                                  "spec": {
+                                    "spec": [
+                                      {
+                                        "help": "For models that support image content blocks (vision), see the [Anthropic model comparison table](https://docs.anthropic.com/en/docs/about-claude/models#model-comparison-table).",
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "options": [
+                                          {
+                                            "label": "Text",
+                                            "value": "text",
+                                            "nested": [
+                                              {
+                                                "help": "Content of the message on behalf of the selected **Role** .",
+                                                "name": "text",
+                                                "type": "text",
+                                                "label": "Text",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Image",
+                                            "value": "image",
+                                            "nested": [
+                                              {
+                                                "name": "source",
+                                                "spec": [
+                                                  {
+                                                    "help": "File name, including the extension, for example, `image.jpg`.",
+                                                    "name": "filename",
+                                                    "type": "filename",
+                                                    "label": "Filename",
+                                                    "required": true,
+                                                    "semantic": "file:name",
+                                                    "extension": [
+                                                      "jpeg",
+                                                      "jpg",
+                                                      "png",
+                                                      "gif",
+                                                      "webp"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "help": "Binary data of the image. For example, you can retrieve the binary data of your image using the **HTTP: Get a file** module.",
+                                                    "name": "data",
+                                                    "type": "buffer",
+                                                    "label": "Data",
+                                                    "required": true,
+                                                    "semantic": "file:data"
+                                                  }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Source",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "PDF document",
+                                            "value": "document",
+                                            "nested": [
+                                              "rpc://anthropic-claude/1/notePdfDocument",
+                                              {
+                                                "name": "pdfFileName",
+                                                "type": "filename",
+                                                "label": "Filename",
+                                                "required": true,
+                                                "semantic": "file:name",
+                                                "extension": [
+                                                  "pdf"
+                                                ]
+                                              },
+                                              {
+                                                "name": "pdfFileData",
+                                                "type": "buffer",
+                                                "label": "Data",
+                                                "required": true,
+                                                "semantic": "file:data"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Tool result",
+                                            "value": "tool_result",
+                                            "nested": [
+                                              {
+                                                "name": "tool_use_id",
+                                                "type": "text",
+                                                "label": "Tool Use ID",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "content",
+                                                "type": "text",
+                                                "label": "Content",
+                                                "required": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "required": true
+                                      }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Content"
+                                  },
+                                  "type": "array",
+                                  "label": "Content",
+                                  "labels": {
+                                    "add": "Add content"
+                                  },
+                                  "required": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Assistant",
+                              "value": "assistant",
+                              "nested": [
+                                {
+                                  "help": "If the request ends with an assistant turn, then the response content will continue directly from that last turn.",
+                                  "name": "content",
+                                  "type": "text",
+                                  "label": "Content",
+                                  "required": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Tool Assistant",
+                              "value": "tool_assistant",
+                              "nested": [
+                                {
+                                  "name": "content",
+                                  "spec": {
+                                    "spec": [
+                                      {
+                                        "help": "You can send image content blocks starting with Claude 3 models.",
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "options": [
+                                          {
+                                            "label": "Text",
+                                            "value": "text",
+                                            "nested": [
+                                              {
+                                                "help": "Content of the message on behalf of the selected **Role** .",
+                                                "name": "text",
+                                                "type": "text",
+                                                "label": "Text",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Tool Use",
+                                            "value": "tool_use",
+                                            "nested": [
+                                              {
+                                                "name": "id",
+                                                "type": "text",
+                                                "label": "Tool Use ID",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "name",
+                                                "type": "text",
+                                                "label": "Tool Name",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "input",
+                                                "type": "any",
+                                                "label": "Input",
+                                                "required": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "required": true
+                                      }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Content"
+                                  },
+                                  "type": "array",
+                                  "label": "Content",
+                                  "labels": {
+                                    "add": "Add content"
+                                  },
+                                  "required": true
+                                }
+                              ]
+                            }
+                          ],
+                          "required": true
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Message",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "system",
+                    "type": "text",
+                    "label": "System Prompt"
+                  },
+                  {
+                    "name": "metadata",
+                    "type": "collection",
+                    "label": "Metadata",
+                    "spec": [
+                      {
+                        "name": "user_id",
+                        "type": "text",
+                        "label": "User ID"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "stop_sequences",
+                    "type": "array",
+                    "label": "Stop Sequences",
+                    "spec": {
+                      "type": "text",
+                      "label": "Stop Sequence",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "temperature",
+                    "type": "number",
+                    "label": "Temperature",
+                    "validate": {
+                      "max": 1,
+                      "min": 0
+                    }
+                  },
+                  {
+                    "name": "top_p",
+                    "type": "number",
+                    "label": "Top P",
+                    "validate": {
+                      "max": 1
+                    }
+                  },
+                  {
+                    "name": "top_k",
+                    "type": "uinteger",
+                    "label": "Top K"
+                  },
+                  {
+                    "name": "additionalParameters",
+                    "type": "array",
+                    "label": "Other Input Parameters",
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "key",
+                          "type": "text",
+                          "label": "Parameter Name",
+                          "required": true
+                        },
+                        {
+                          "name": "type",
+                          "type": "select",
+                          "label": "Input Type",
+                          "options": [
+                            {
+                              "label": "Text",
+                              "value": "text",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "text",
+                                  "label": "Parameter Value"
+                                }
+                              ],
+                              "default": true
+                            },
+                            {
+                              "label": "Number",
+                              "value": "number",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "number",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Boolean",
+                              "value": "boolean",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "boolean",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Date",
+                              "value": "date",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "date",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Tools",
+                              "value": "tools",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "spec": {
+                                    "type": "text",
+                                    "label": "Parameter Value"
+                                  },
+                                  "type": "array",
+                                  "label": "Parameter Values",
+                                  "labels": {
+                                    "add": "Add parameter value"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Any",
+                              "value": "any",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "any",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Input Parameter",
+                      "name": "value"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {
+                "type": ""
+              },
+              "mapper": {
+                "json": "{{4.textResponse}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 300
+                },
+                "restore": {
+                  "parameters": {
+                    "type": {
+                      "label": "Choose a data structure"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "type",
+                    "type": "udt",
+                    "label": "Data structure"
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "json",
+                    "type": "text",
+                    "label": "JSON string",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 6,
+              "module": "hunter:findEmail",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "mapper": {
+                "searchCriteria": "company",
+                "full_name": "{{5.result}}",
+                "max_duration": "5",
+                "company": "{{1.companyName}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 300,
+                  "name": "Find Email"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "searchCriteria": {
+                      "label": "By Company"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:hunter",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "searchCriteria",
+                    "type": "select",
+                    "label": "Search by",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "domain",
+                        "company"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "full_name",
+                    "type": "text",
+                    "label": "Full Name"
+                  },
+                  {
+                    "name": "max_duration",
+                    "type": "uinteger",
+                    "label": "Max Duration",
+                    "validate": {
+                      "max": 20,
+                      "min": 3
+                    }
+                  },
+                  {
+                    "name": "company",
+                    "type": "text",
+                    "label": "Company",
+                    "required": true
+                  },
+                  {
+                    "name": "searchCriteria",
+                    "type": "select",
+                    "label": "Search by",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "domain",
+                        "company"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "full_name",
+                    "type": "text",
+                    "label": "Full Name"
+                  },
+                  {
+                    "name": "max_duration",
+                    "type": "uinteger",
+                    "label": "Max Duration",
+                    "validate": {
+                      "max": 20,
+                      "min": 3
+                    }
+                  },
+                  {
+                    "name": "company",
+                    "type": "text",
+                    "label": "Company",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "filter": {
+                "name": "Email Found?",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{6.email}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "model": "claude-3-7-sonnet-20250219",
+                "max_tokens": "3060",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Given the following input, generate a brief statement  similar to this:\nSaw the open [job title] role, [seems like you're working on [main initiative or focus] to [desired outcome or impact].\nPerfect output example:Saw the open BDR role, seems like you’re growing global partnerships to help more patients get treated\nMax: 8-10 wordsJob title:{{1.jobTitle}}(Make sure it's an abbvreviation like CMO, SDR, BDR)\nJob description: {{1.jobDescription}}Sector: {{1.sector}}\n"
+                      }
+                    ]
+                  }
+                ],
+                "metadata": {},
+                "temperature": "1"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": 300,
+                  "name": "Thoughtful Job Observation"
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "model": {
+                      "mode": "chose",
+                      "label": "Claude 3.7 Sonnet"
+                    },
+                    "messages": {
+                      "mode": "chose",
+                      "items": [
+                        {
+                          "role": {
+                            "mode": "chose",
+                            "label": "User"
+                          },
+                          "content": {
+                            "mode": "chose",
+                            "items": [
+                              {
+                                "type": {
+                                  "mode": "chose",
+                                  "label": "Text"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "stop_sequences": {
+                      "mode": "chose"
+                    },
+                    "additionalParameters": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:anthropic-claude",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "model",
+                    "type": "select",
+                    "label": "Model",
+                    "required": true
+                  },
+                  {
+                    "name": "max_tokens",
+                    "type": "uinteger",
+                    "label": "Max Tokens",
+                    "required": true
+                  },
+                  {
+                    "name": "messages",
+                    "type": "array",
+                    "label": "Messages",
+                    "required": true,
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "role",
+                          "type": "select",
+                          "label": "Role",
+                          "options": [
+                            {
+                              "label": "User",
+                              "value": "user",
+                              "nested": [
+                                {
+                                  "name": "content",
+                                  "spec": {
+                                    "spec": [
+                                      {
+                                        "help": "For models that support image content blocks (vision), see the [Anthropic model comparison table](https://docs.anthropic.com/en/docs/about-claude/models#model-comparison-table).",
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "options": [
+                                          {
+                                            "label": "Text",
+                                            "value": "text",
+                                            "nested": [
+                                              {
+                                                "help": "Content of the message on behalf of the selected **Role** .",
+                                                "name": "text",
+                                                "type": "text",
+                                                "label": "Text",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Image",
+                                            "value": "image",
+                                            "nested": [
+                                              {
+                                                "name": "source",
+                                                "spec": [
+                                                  {
+                                                    "help": "File name, including the extension, for example, `image.jpg`.",
+                                                    "name": "filename",
+                                                    "type": "filename",
+                                                    "label": "Filename",
+                                                    "required": true,
+                                                    "semantic": "file:name",
+                                                    "extension": [
+                                                      "jpeg",
+                                                      "jpg",
+                                                      "png",
+                                                      "gif",
+                                                      "webp"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "help": "Binary data of the image. For example, you can retrieve the binary data of your image using the **HTTP: Get a file** module.",
+                                                    "name": "data",
+                                                    "type": "buffer",
+                                                    "label": "Data",
+                                                    "required": true,
+                                                    "semantic": "file:data"
+                                                  }
+                                                ],
+                                                "type": "collection",
+                                                "label": "Source",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "PDF document",
+                                            "value": "document",
+                                            "nested": [
+                                              "rpc://anthropic-claude/1/notePdfDocument",
+                                              {
+                                                "name": "pdfFileName",
+                                                "type": "filename",
+                                                "label": "Filename",
+                                                "required": true,
+                                                "semantic": "file:name",
+                                                "extension": [
+                                                  "pdf"
+                                                ]
+                                              },
+                                              {
+                                                "name": "pdfFileData",
+                                                "type": "buffer",
+                                                "label": "Data",
+                                                "required": true,
+                                                "semantic": "file:data"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Tool result",
+                                            "value": "tool_result",
+                                            "nested": [
+                                              {
+                                                "name": "tool_use_id",
+                                                "type": "text",
+                                                "label": "Tool Use ID",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "content",
+                                                "type": "text",
+                                                "label": "Content",
+                                                "required": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "required": true
+                                      }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Content"
+                                  },
+                                  "type": "array",
+                                  "label": "Content",
+                                  "labels": {
+                                    "add": "Add content"
+                                  },
+                                  "required": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Assistant",
+                              "value": "assistant",
+                              "nested": [
+                                {
+                                  "help": "If the request ends with an assistant turn, then the response content will continue directly from that last turn.",
+                                  "name": "content",
+                                  "type": "text",
+                                  "label": "Content",
+                                  "required": true
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Tool Assistant",
+                              "value": "tool_assistant",
+                              "nested": [
+                                {
+                                  "name": "content",
+                                  "spec": {
+                                    "spec": [
+                                      {
+                                        "help": "You can send image content blocks starting with Claude 3 models.",
+                                        "name": "type",
+                                        "type": "select",
+                                        "label": "Type",
+                                        "options": [
+                                          {
+                                            "label": "Text",
+                                            "value": "text",
+                                            "nested": [
+                                              {
+                                                "help": "Content of the message on behalf of the selected **Role** .",
+                                                "name": "text",
+                                                "type": "text",
+                                                "label": "Text",
+                                                "required": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "label": "Tool Use",
+                                            "value": "tool_use",
+                                            "nested": [
+                                              {
+                                                "name": "id",
+                                                "type": "text",
+                                                "label": "Tool Use ID",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "name",
+                                                "type": "text",
+                                                "label": "Tool Name",
+                                                "required": true
+                                              },
+                                              {
+                                                "name": "input",
+                                                "type": "any",
+                                                "label": "Input",
+                                                "required": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "required": true
+                                      }
+                                    ],
+                                    "type": "collection",
+                                    "label": "Content"
+                                  },
+                                  "type": "array",
+                                  "label": "Content",
+                                  "labels": {
+                                    "add": "Add content"
+                                  },
+                                  "required": true
+                                }
+                              ]
+                            }
+                          ],
+                          "required": true
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Message",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "system",
+                    "type": "text",
+                    "label": "System Prompt"
+                  },
+                  {
+                    "name": "metadata",
+                    "type": "collection",
+                    "label": "Metadata",
+                    "spec": [
+                      {
+                        "name": "user_id",
+                        "type": "text",
+                        "label": "User ID"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "stop_sequences",
+                    "type": "array",
+                    "label": "Stop Sequences",
+                    "spec": {
+                      "type": "text",
+                      "label": "Stop Sequence",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "temperature",
+                    "type": "number",
+                    "label": "Temperature",
+                    "validate": {
+                      "max": 1,
+                      "min": 0
+                    }
+                  },
+                  {
+                    "name": "top_p",
+                    "type": "number",
+                    "label": "Top P",
+                    "validate": {
+                      "max": 1
+                    }
+                  },
+                  {
+                    "name": "top_k",
+                    "type": "uinteger",
+                    "label": "Top K"
+                  },
+                  {
+                    "name": "additionalParameters",
+                    "type": "array",
+                    "label": "Other Input Parameters",
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "key",
+                          "type": "text",
+                          "label": "Parameter Name",
+                          "required": true
+                        },
+                        {
+                          "name": "type",
+                          "type": "select",
+                          "label": "Input Type",
+                          "options": [
+                            {
+                              "label": "Text",
+                              "value": "text",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "text",
+                                  "label": "Parameter Value"
+                                }
+                              ],
+                              "default": true
+                            },
+                            {
+                              "label": "Number",
+                              "value": "number",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "number",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Boolean",
+                              "value": "boolean",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "boolean",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Date",
+                              "value": "date",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "date",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Tools",
+                              "value": "tools",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "spec": {
+                                    "type": "text",
+                                    "label": "Parameter Value"
+                                  },
+                                  "type": "array",
+                                  "label": "Parameter Values",
+                                  "labels": {
+                                    "add": "Add parameter value"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "label": "Any",
+                              "value": "any",
+                              "nested": [
+                                {
+                                  "name": "value",
+                                  "type": "any",
+                                  "label": "Parameter Value"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Input Parameter",
+                      "name": "value"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": 11,
+              "module": "util:SetVariable2",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "name": "Dream Outreach",
+                "scope": "roundtrip",
+                "value": "Hey {{6.first_name}}—\n\n{{8.textResponse}}\n\nThese roles are crucial, but they can become bottlenecks when relying on manual outreach. You could be missing a big opportunity to scale faster by not automating this process.\n\nReaching out because I run a sales systems agency. We help teams research relevant prospects and prepare personalized outreach. Replace this example with a factual, approved value proposition before use.\n\nWe can help you do the same without adding headcount.\n\nWould that be helpful to {{6.company}}?"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": 300
+                },
+                "restore": {
+                  "expect": {
+                    "scope": {
+                      "label": "One cycle"
+                    }
+                  }
+                },
+                "expect": [
+                  {
+                    "name": "name",
+                    "type": "text",
+                    "label": "Variable name",
+                    "required": true
+                  },
+                  {
+                    "name": "scope",
+                    "type": "select",
+                    "label": "Variable lifetime",
+                    "required": true,
+                    "validate": {
+                      "enum": [
+                        "roundtrip",
+                        "execution"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "value",
+                    "type": "any",
+                    "label": "Variable value"
+                  }
+                ],
+                "interface": [
+                  {
+                    "name": "Dream Outreach",
+                    "label": "Dream Outreach",
+                    "type": "any"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 13,
+              "module": "instantly:addLeadToCampaign",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+              },
+              "mapper": {
+                "campaign_id": "REPLACE_WITH_YOUR_OWN_CONFIGURATION",
+                "email": "{{6.email}}",
+                "first_name": "{{6.first_name}}",
+                "last_name": "{{6.last_name}}",
+                "company_name": "{{6.company}}",
+                "personalization": "{{11.`Dream Outreach`}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 2400,
+                  "y": 300
+                },
+                "restore": {
+                  "parameters": {
+                    "__IMTCONN__": "RECONNECT_YOUR_OWN_ACCOUNT"
+                  },
+                  "expect": {
+                    "campaign_id": "REPLACE_WITH_YOUR_OWN_CONFIGURATION",
+                    "custom_variables": {
+                      "mode": "chose"
+                    },
+                    "skip_if_in_workspace": {
+                      "mode": "chose"
+                    }
+                  }
+                },
+                "parameters": [
+                  {
+                    "name": "__IMTCONN__",
+                    "type": "account:instantly",
+                    "label": "Connection",
+                    "required": true
+                  }
+                ],
+                "expect": [
+                  {
+                    "name": "campaign_id",
+                    "type": "select",
+                    "label": "Campaign ID",
+                    "required": true
+                  },
+                  {
+                    "name": "email",
+                    "type": "email",
+                    "label": "Lead Email",
+                    "required": true
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "company_name",
+                    "type": "text",
+                    "label": "Company Name"
+                  },
+                  {
+                    "name": "personalization",
+                    "type": "text",
+                    "label": "Personalization"
+                  },
+                  {
+                    "name": "phone",
+                    "type": "text",
+                    "label": "Phone"
+                  },
+                  {
+                    "name": "website",
+                    "type": "url",
+                    "label": "Website"
+                  },
+                  {
+                    "name": "custom_variables",
+                    "type": "array",
+                    "label": "Custom Variables",
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "key",
+                          "type": "text",
+                          "label": "Custom Variable Key"
+                        },
+                        {
+                          "name": "value",
+                          "type": "text",
+                          "label": "Custom Variable Value"
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Custom Variable",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "skip_if_in_workspace",
+                    "type": "boolean",
+                    "label": "Skip if in Workspace"
+                  },
+                  {
+                    "name": "campaign_id",
+                    "type": "select",
+                    "label": "Campaign ID",
+                    "required": true
+                  },
+                  {
+                    "name": "email",
+                    "type": "email",
+                    "label": "Lead Email",
+                    "required": true
+                  },
+                  {
+                    "name": "first_name",
+                    "type": "text",
+                    "label": "First Name"
+                  },
+                  {
+                    "name": "last_name",
+                    "type": "text",
+                    "label": "Last Name"
+                  },
+                  {
+                    "name": "company_name",
+                    "type": "text",
+                    "label": "Company Name"
+                  },
+                  {
+                    "name": "personalization",
+                    "type": "text",
+                    "label": "Personalization"
+                  },
+                  {
+                    "name": "phone",
+                    "type": "text",
+                    "label": "Phone"
+                  },
+                  {
+                    "name": "website",
+                    "type": "url",
+                    "label": "Website"
+                  },
+                  {
+                    "name": "custom_variables",
+                    "type": "array",
+                    "label": "Custom Variables",
+                    "spec": {
+                      "spec": [
+                        {
+                          "name": "key",
+                          "type": "text",
+                          "label": "Custom Variable Key"
+                        },
+                        {
+                          "name": "value",
+                          "type": "text",
+                          "label": "Custom Variable Value"
+                        }
+                      ],
+                      "type": "collection",
+                      "label": "Custom Variable",
+                      "name": "value"
+                    }
+                  },
+                  {
+                    "name": "skip_if_in_workspace",
+                    "type": "boolean",
+                    "label": "Skip if in Workspace"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "us1.make.com",
+    "notes": []
+  }
+}
