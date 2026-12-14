@@ -37,8 +37,7 @@
         16
       ],
       "id": "e8d9341d-77d1-46a8-b62f-b604450d0b9c",
-      "name": "Get row(s) in sheet",
-      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+      "name": "Get row(s) in sheet"
     },
     {
       "parameters": {
@@ -129,8 +128,7 @@
         0
       ],
       "id": "3c59e695-bcd4-4a7a-8ed0-901ea54211d0",
-      "name": "Append or update row in sheet",
-      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+      "name": "Append or update row in sheet"
     },
     {
       "parameters": {
@@ -184,8 +182,7 @@
         224
       ],
       "id": "149021a6-7581-445b-b42d-303f47338538",
-      "name": "Groq Chat Model1",
-      "credentials": "RECONNECT_YOUR_OWN_ACCOUNT"
+      "name": "Groq Chat Model1"
     }
   ],
   "connections": {
